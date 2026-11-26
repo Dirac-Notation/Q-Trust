@@ -91,29 +91,6 @@ python examples/run_qtrust.py --model meta-llama/Llama-3.1-8B-Instruct --budget 
 
 `use_kernel=False` runs the pure-PyTorch reference (no Triton needed; slower and uses more memory).
 
-## Porting Q-Trust to another framework (vLLM, SGLang, TensorRT-LLM, llama.cpp, ...)
-
-What the method needs from the host, per layer, right after the prefill attention:
-
-1. **Post-RoPE queries `q [H, N, D]` and keys `k [KV, N, D]`** of the whole prompt, at the positions the attention
-   used.
-2. **Attention probabilities `A(q, i)`**, either recomputed (`reference.py`, a softmax over each row) or recovered
-   from the FlashAttention row LSE (`kernels.py`, no softmax). With the LSE, the kernel path costs two extra passes
-   over Q·K and no memory beyond `[KV, N]`.
-3. **GQA:** sum the attention of the `G = H / KV` query heads that share a KV head. Scores and the selection are per
-   KV head, because the cache is stored per KV head.
-4. **Eviction:** keep `budget` entries per layer and KV head (`select_keys`) and gather keys *and* values with the
-   same indices. Different KV heads keep different positions.
-5. **Positions after eviction:** the next token's RoPE position stays `N` (the true token count), not the shortened
-   cache length. `QTrustCache.get_seq_length` does this in transformers; a paged engine keeps the logical position
-   counter separate from the number of stored slots.
-6. **Decoding** is unchanged: it attends to the kept entries and the newly generated tokens (nothing is evicted
-   during decoding).
-
-Cost: the first hop reads the last `W` query rows (`O(W·N)`), the second hop the kept query rows (`O(|Q|·N)`, about
-13% of the rows at `τ = 1` on 8K-token prompts). With the kernels, prefill time grows by 2.1%, 2.4%, 3.5% and 4.6%
-at 4K, 8K, 16K and 32K tokens (Llama-3.1-8B, RTX 3090).
-
 `qtrust/` assumes batch size 1 and an unpadded prompt (one causal prefill), as in all experiments except the
 serving benchmark; there, `kvcompress/` scores the requests of a batch one after another with the same kernels.
 
