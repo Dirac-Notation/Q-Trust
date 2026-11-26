@@ -234,6 +234,14 @@ def main(a):
     for done in range(1, len(tasks) + 1):
         item = result_queue.get()
         if item[0] == "__error__":
+            # stop the other workers and exit; results written so far are kept, so a rerun resumes
+            for p in procs:
+                if p.is_alive():
+                    p.terminate()
+            for p in procs:
+                p.join(timeout=30)
+            task_queue.cancel_join_thread()                 # unread tasks must not block the exit
+            result_queue.cancel_join_thread()
             raise RuntimeError(item[1])
         dataset, sample_idx, payload = item
         with open(os.path.join(output_dir, f"{dataset}.jsonl"), "a", encoding="utf-8") as f:
