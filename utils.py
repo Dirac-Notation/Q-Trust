@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer
 
-from kvcompress.compress import CompressionConfig  # noqa: F401  (re-exported for the scripts)
+from qtrust.compress import CompressionConfig  # noqa: F401  (re-exported for the scripts)
 
 
 def set_seed(seed):
@@ -57,6 +57,6 @@ def load_model(model_name):
     `model.init_cache(CompressionConfig(...))` then `model.generate(...)`."""
     model_path = json.load(open("config/model2path.json", "r"))[model_name]
     tokenizer = AutoTokenizer.from_pretrained(model_path)
-    from kvcompress.compress import load_pipeline_model
+    from qtrust.compress import load_pipeline_model
     model = load_pipeline_model(model_path, dtype=torch.bfloat16, device_map="auto")
     return model, tokenizer

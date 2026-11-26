@@ -47,41 +47,32 @@ RTX 3090 and RTX 4090 GPUs (24 GB). Models load from the Hugging Face Hub by the
 
 | Path | What it is |
 |---|---|
-| `qtrust/` | **The method**, standalone (no dependency on the rest of the repository). |
-| `kvcompress/` | The engine of every experiment: one transformers-v5 attention plugin that runs Q-Trust and all baselines (H2O, TOVA, SnapKV (+ max pooling), StreamingLLM, KeyDiff, L2-norm, TriAttention, KVzip, NACL, Nexus Sampling, Lookahead Q-Cache) and Ada-KV head-wise budgets. Its Q-Trust kernel path imports `qtrust/kernels.py`. |
+| `qtrust/` | Q-Trust and every baseline of the paper as one transformers-v5 attention plugin (H2O, TOVA, SnapKV (+ max pooling), StreamingLLM, KeyDiff, L2-norm, TriAttention, KVzip, NACL, Nexus Sampling, Lookahead Q-Cache, and Ada-KV head-wise budgets). Model-agnostic (Llama, Qwen2, Mistral, ...). |
+| `qtrust/compress.py` | The mechanism: on prefill, score every key, select the kept indices, and shrink the cache, per layer and KV head. |
+| `qtrust/scorers/twohop.py` | The Q-Trust score (steps 2 to 4 above); `scorers/` and `selectors/` hold the other methods. |
+| `qtrust/kernels.py` | Triton kernels for the two Q-Trust score passes. They reuse the row log-sum-exp (LSE) that FlashAttention-2 already computes, so `A(q, i) = exp(q·k_i·scale − LSE_q)` needs no softmax recomputation. |
 | `longbench.py`, `longbench_eval.py` | LongBench generation (multi-GPU, resumable) and scoring. |
 | `experiments/` | Every other experiment: Section 2 observations, NIAH, cost and serving, prompt layouts, HELMET, GSM8K, tables, figures, bootstrap CIs. |
 | `scripts/` | One script per group of paper results (see [Reproducing the paper](#reproducing-the-paper)). |
-| `config/`, `datasets/`, `utils.py` | Model and dataset settings, the LongBench builder, model loading and chat formats. |
-
-### The method package `qtrust/`
-
-| File | What it is |
-|---|---|
-| `qtrust/reference.py` | **The algorithm in plain PyTorch**, steps 1 to 5 and the pooling, one function each. Read this first; it is the specification. |
-| `qtrust/hf.py` | Drop-in use with Hugging Face transformers v5: an attention function registered as `"qtrust"` and a cache (`QTrustCache`) that is compressed after prefill. Model-agnostic (Llama, Qwen2, Mistral, ...). |
-| `qtrust/fast.py` | The same scores with Triton kernels (equal to the reference up to about 1e-6). |
-| `qtrust/kernels.py` | Triton kernels for the two score passes. They reuse the row log-sum-exp (LSE) that FlashAttention-2 already computes, so `A(q, i) = exp(q·k_i·scale − LSE_q)` needs no softmax recomputation. |
-| `tests/test_kernel_vs_reference.py` | Checks the Triton path against the reference (random GQA inputs, dense and sparse). |
+| `tests/test_kernel_vs_reference.py` | Checks the Triton path against a plain fp32 PyTorch computation (random GQA inputs, dense and sparse). |
 | `examples/run_qtrust.py` | Generates with the full cache and with Q-Trust on a synthetic needle-in-a-haystack prompt. |
+| `config/`, `datasets/`, `utils.py` | Model and dataset settings, the LongBench builder, model loading and chat formats. |
 
 ## Quick start
 
 ```python
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from qtrust.hf import enable_qtrust, QTrustCache
+from transformers import AutoTokenizer
+from qtrust import CompressionConfig, load_pipeline_model
 
 name = "meta-llama/Llama-3.1-8B-Instruct"
 tok = AutoTokenizer.from_pretrained(name)
-model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16, device_map="cuda",
-                                             attn_implementation="sdpa").eval()
-enable_qtrust(model)                                    # switch attention to "qtrust"
+model = load_pipeline_model(name)                       # bf16, attention routed through the "qtrust" plugin
 
+model.init_cache(CompressionConfig(compression_method="qtrust", observation_window=16, total_budget=128,
+                                   recent_budget=16, tau=1.0, kernel=True))
+# Q-Trust + pooling: add score_fwd_pool=4. SnapKV: compression_method="snap". No compression: model.init_cache(None)
 ids = tok(long_prompt, return_tensors="pt").input_ids.to(model.device)
-cache = QTrustCache(model.config, budget=128, window=16, recent=16, tau=1.0)   # a fresh cache per prompt
-# Q-Trust + pooling: QTrustCache(model.config, budget=128, window=16, recent=16, tau=1.0, pool=4)
-out = model.generate(ids, past_key_values=cache, max_new_tokens=64, do_sample=False)
+out = model.generate(ids, max_new_tokens=64, do_sample=False)   # a fresh compressed cache per call
 ```
 
 ```bash
@@ -89,10 +80,7 @@ python tests/test_kernel_vs_reference.py
 python examples/run_qtrust.py --model meta-llama/Llama-3.1-8B-Instruct --budget 128
 ```
 
-`use_kernel=False` runs the pure-PyTorch reference (no Triton needed; slower and uses more memory).
-
-`qtrust/` assumes batch size 1 and an unpadded prompt (one causal prefill), as in all experiments except the
-serving benchmark; there, `kvcompress/` scores the requests of a batch one after another with the same kernels.
+`kernel=False` computes the same scores in plain PyTorch (no Triton needed; slower and uses more memory).
 
 ## Reproducing the paper
 

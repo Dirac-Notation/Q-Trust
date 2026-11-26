@@ -15,7 +15,7 @@ if ROOT not in sys.path:
 DATASETS = ["narrativeqa", "qasper", "multifieldqa_en", "hotpotqa", "2wikimqa", "musique", "gov_report", "qmsum",
             "multi_news", "trec", "triviaqa", "samsum", "passage_count", "passage_retrieval_en", "lcc", "repobench-p"]
 MAXLEN, MIN_LEN = 8192, 1024
-ATTN_IMPL = "kvcompress"                    # the attention implementation the pipeline model runs by default
+ATTN_IMPL = "qtrust"                    # the attention implementation the pipeline model runs by default
 
 
 def load_rows(data_dir, per, shard="0/1", reverse=False):

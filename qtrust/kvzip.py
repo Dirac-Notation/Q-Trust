@@ -4,7 +4,7 @@ Faithful 2-phase implementation on the v5 plugin:
   1. prefill the context (NO compression -> full KV cached);
   2. reconstruction pass: re-feed "Repeat the previous context:\n" + context as queries;
      each context KV pair is scored by the MAX attention it receives from any replay
-     query/head (collected in kvcompress_attention_forward when cache._kvzip_collecting);
+     query/head (collected in qtrust_attention_forward when cache._kvzip_collecting);
   3. discard the replay KV, compress each layer's CONTEXT cache to budget by that score
      (+ recent window + sinks), then greedy-decode.
 
@@ -32,7 +32,7 @@ def kvzip_generate(model, tokenizer, input_ids, max_new_tokens=64,
 
     cfg = CompressionConfig(compression_method="full", total_budget=budget,
                             recent_budget=recent_budget, n_sink=n_sink)
-    model.init_cache(cfg)                       # wire the kvcompress attention
+    model.init_cache(cfg)                       # wire the qtrust attention
     cache = make_cache(model, cfg)
     cache._kvzip = True
     cache._kvzip_collecting = False

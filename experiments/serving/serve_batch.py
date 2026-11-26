@@ -29,7 +29,7 @@ from experiments.common import chdir_root
 
 chdir_root()
 import utils as U                                                         # noqa: E402
-from kvcompress.compress import CompressionConfig, make_cache            # noqa: E402
+from qtrust.compress import CompressionConfig, make_cache            # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", default="llama3-8b"); ap.add_argument("--budget", type=int, default=128)

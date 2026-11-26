@@ -1,6 +1,6 @@
 """KV-cache compression for transformers v5 via the AttentionInterface plugin (experiment engine).
 
-Model-agnostic: one attention function ("kvcompress") is registered into `ALL_ATTENTION_FUNCTIONS`.
+Model-agnostic: one attention function ("qtrust") is registered into `ALL_ATTENTION_FUNCTIONS`.
 Each v5 `*Attention.forward` appends the new K/V to the cache and calls it with the RoPE-applied query and the
 full cached key/value. On prefill the function
   1. computes the attention output with SDPA (FlashAttention-2) on the full K/V, and
@@ -22,7 +22,7 @@ from transformers import AutoModelForCausalLM
 from transformers.cache_utils import DynamicCache
 from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 
-from qtrust.kernels import window_score, hop2_score
+from .kernels import window_score, hop2_score
 from .scorers import build_scorers
 from .scorers.snap import SnapScorer
 from .scorers.twohop import QTrustScorer
@@ -161,7 +161,7 @@ def _kvzip_max_scores(query, key, num_kv, head_dim, ctx_len, q_block_size=256):
     return out
 
 
-def kvcompress_attention_forward(module, query, key, value, attention_mask, scaling=None, dropout=0.0, **kwargs):
+def qtrust_attention_forward(module, query, key, value, attention_mask, scaling=None, dropout=0.0, **kwargs):
     num_kv = key.shape[1]
     num_heads = query.shape[1]
     group = num_heads // num_kv
@@ -262,12 +262,12 @@ def kvcompress_attention_forward(module, query, key, value, attention_mask, scal
     return out, None
 
 
-ALL_ATTENTION_FUNCTIONS.register("kvcompress", kvcompress_attention_forward)
+ALL_ATTENTION_FUNCTIONS.register("qtrust", qtrust_attention_forward)
 
 
 def init_cache(model, compression_config):
-    """Switch the model to the "kvcompress" attention and let each attention module see the cache."""
-    model.config._attn_implementation = "kvcompress"
+    """Switch the model to the "qtrust" attention and let each attention module see the cache."""
+    model.config._attn_implementation = "qtrust"
     model._kv_compression_config = compression_config
     for module in model.modules():
         if hasattr(module, "layer_idx") and type(module).__name__.endswith("Attention") \

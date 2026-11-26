@@ -26,8 +26,8 @@ def main():
     data, out_path = os.path.abspath(a.data), os.path.abspath(a.out)
     chdir_root()
     import utils as U
-    from kvcompress.compress import CompressionConfig, CompressedCache
-    from kvcompress.scorers.twohop import QTrustScorer
+    from qtrust.compress import CompressionConfig, CompressedCache
+    from qtrust.scorers.twohop import QTrustScorer
     KEPT, ROWS = {}, []
     oc, oh = CompressedCache.compress, QTrustScorer.set_first_hop
 

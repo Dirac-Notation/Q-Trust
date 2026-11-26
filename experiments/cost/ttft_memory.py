@@ -51,7 +51,7 @@ if a.table:
 
 import torch                                                              # noqa: E402
 import utils as U                                                         # noqa: E402
-from kvcompress.compress import CompressionConfig                         # noqa: E402
+from qtrust.compress import CompressionConfig                         # noqa: E402
 
 torch.set_grad_enabled(False)
 model, tok = U.load_model(a.model)

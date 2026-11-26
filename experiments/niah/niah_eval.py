@@ -31,7 +31,7 @@ def main():
     data, out = os.path.abspath(a.data), os.path.abspath(a.out)
     chdir_root()
     import utils as U
-    from kvcompress.compress import CompressionConfig
+    from qtrust.compress import CompressionConfig
     torch.set_grad_enabled(False)
     rows = [json.loads(l) for l in open(data)]
     si, sn = map(int, a.shard.split("/")); rows = rows[si::sn]

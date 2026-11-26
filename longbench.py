@@ -155,7 +155,7 @@ def worker(worker_id, gpu_group, a, max_length, dataset2maxlen, task_queue, resu
             max_gen = int(dataset2maxlen.get(dataset, 64))
 
             if a.method == "kvzip":
-                from kvcompress.kvzip import kvzip_generate
+                from qtrust.kvzip import kvzip_generate
                 stop_ids = [tokenizer.eos_token_id]
                 if dataset == "samsum":
                     stop_ids.append(tokenizer.encode("\n", add_special_tokens=False)[-1])

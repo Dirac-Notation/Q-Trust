@@ -1,7 +1,7 @@
 """TriAttention calibration stats (q_mean / q_abs_mean / omega / rep_position) for --method triattention.
 
 Calibrates on self-contained synthetic long prompts (no benchmark data), gathering pre-RoPE query statistics
-per (layer, KV head, frequency). Consumed by kvcompress/scorers/triattention.py:
+per (layer, KV head, frequency). Consumed by qtrust/scorers/triattention.py:
     q_mean_real  [L, H_kv, F]   mean of the pre-RoPE query, real part (half-RoPE layout)
     q_mean_imag  [L, H_kv, F]
     q_abs_mean   [L, H_kv, F]   mean |q_complex|

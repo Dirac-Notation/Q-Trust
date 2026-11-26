@@ -7,7 +7,7 @@ into kept indices is the Selector's job (see `selectors/`).
     keydiff       keys far from the mean key (attention-free)
     l2norm        low-norm keys (attention-free)
     triattention  calibrated trigonometric estimate of future attention (attention-free)
-KVzip is not a per-key scorer of the prefill pass and lives in kvcompress/kvzip.py.
+KVzip is not a per-key scorer of the prefill pass and lives in qtrust/kvzip.py.
 """
 from typing import List, Optional
 

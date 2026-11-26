@@ -48,7 +48,7 @@ def main():
     docs_path, out_path = os.path.abspath(a.docs), os.path.abspath(a.out)
     chdir_root()
     import utils as U
-    from kvcompress.compress import CompressionConfig
+    from qtrust.compress import CompressionConfig
     model, tok = U.load_model(a.model)
     lens = list(map(int, a.lens.split(",")))
     docs = load_docs(docs_path, tok, max(lens))

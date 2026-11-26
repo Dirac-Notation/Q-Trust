@@ -173,7 +173,7 @@ def masks_for(arm, bands, iota, snap, N, k, rng):
 
 def arm_config(design, arm, N, iota):
     """(CompressionConfig, masks?, doc_w?) of one arm."""
-    from kvcompress.compress import CompressionConfig
+    from qtrust.compress import CompressionConfig
     base = dict(total_budget=128, recent_budget=16)
     if arm == "snapkv":
         return CompressionConfig(compression_method="snap", observation_window=16, **base), False, None
@@ -203,7 +203,7 @@ def main():
     D = DESIGNS[a.design]
     chdir_root()
     import utils as U_
-    from kvcompress.compress import make_cache
+    from qtrust.compress import make_cache
     from transformers import AttentionInterface
     AttentionInterface.register("iota_capture", iota_hook)
     ST["def"] = a.iota_def
