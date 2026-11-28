@@ -10,15 +10,19 @@ class QTrustScorer(Scorer):
 
     First hop (computed by compress.py and handed over through `set_first_hop`):
         s(q) = sum of the attention the last W queries (the request) give to position q   (= SnapKV score)
-    Query weights (per KV head):
-        w(q) = s(q) / sum_q s(q)            (every query, the request's own included)
-    Second hop:
-        score(i) = sum_{q >= i} w(q) A(q, i)
+    Query weights (per KV head, Eq. 6 of the paper):
+        w(q) ∝ 1 for the W request queries, s(q) for every other query, normalized to sum to one
+    Second hop (Eq. 7):
+        score(i) = sum_{q >= i} w(q) A(q, i)  ∝  s(i) + sum_{q not in the request} s(q) A(q, i)
+    (the first term is the request's direct attention, i.e. the SnapKV score; the second is the 2-hop term)
 
     Options:
-      temperature = T -> w(q) ∝ s(q)^(1/T)  (T -> inf: uniform weights = H2O accumulation).
-      skip        = τ -> queries with w(q) < τ / N are dropped from the second hop; if no KV head keeps a query,
-                         its attention row is never computed. 0 = dense.
+      temperature = T -> document-query weights s(q)^(1/T); the request queries keep weight 1
+                         (T -> inf: every query weighted equally = H2O accumulation).
+      skip        = τ -> document queries with w(q) < τ / N are dropped from the second hop (the request rows are
+                         always computed); a row no KV head keeps is never computed. 0 = dense.
+      request_weight = "one" (default, Eq. 6) or "s": the request queries are weighted by their own s(q) like every
+                         other query (used only by the observation experiments of Section 2.4).
 
     Hooks used only by the observation experiments (experiments/observation):
       ext_sel [num_kv, N] bool  -> only these document queries enter the sum; the document mass the weighting gave
@@ -28,11 +32,14 @@ class QTrustScorer(Scorer):
     """
 
     def __init__(self, num_key_value_heads: int, observation_window: int, temperature: float = 1.0,
-                 skip: float = 0.0):
+                 skip: float = 0.0, request_weight: str = "one"):
         super().__init__(num_key_value_heads)
+        if request_weight not in ("one", "s"):
+            raise ValueError(f"request_weight must be 'one' or 's', got {request_weight!r}")
         self.first_hop_window = int(observation_window)
         self.temperature = float(temperature)
         self.skip = float(skip)
+        self.request_one = request_weight == "one"
         self.ext_sel = None
         self.ext_sel_uniform = False
         self.ext_doc_w = None
@@ -54,6 +61,12 @@ class QTrustScorer(Scorer):
             w = torch.softmax(logit, dim=-1).nan_to_num(0.0)
         else:
             w = s / s.sum(dim=-1, keepdim=True).clamp_min(1e-12)     # [num_kv, Sk]
+        if self.request_one:
+            # Eq. 6: raw weight 1 for each request query, s(q)^(1/T) for the others, then normalized
+            n, W = s.shape[-1], self.first_hop_window
+            raw = s.clamp_min(0.0) if T == 1.0 else s.clamp_min(0.0) ** (1.0 / T)
+            raw = raw.clone(); raw[:, n - W:] = 1.0
+            w = raw / raw.sum(dim=-1, keepdim=True).clamp_min(1e-12)
         if self.ext_sel is not None:
             w = self._apply_ext_sel(w)
         if self.ext_doc_w is not None:
@@ -65,6 +78,8 @@ class QTrustScorer(Scorer):
         """Selective computation: zero the queries below skip x uniform share and record the rows to compute."""
         if self.skip > 0:
             keep = w >= self.skip / w.shape[-1]
+            if self.request_one:
+                keep[:, w.shape[-1] - self.first_hop_window:] = True   # the request rows are always computed
             w = w * keep
             self._qidx = keep.any(dim=0).nonzero().flatten()          # union over KV heads, sorted
             self.kept_query_frac.append(float(self._qidx.numel()) / w.shape[-1])

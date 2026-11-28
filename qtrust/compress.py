@@ -40,7 +40,8 @@ class CompressionConfig(dict):
     """compression_method: full | qtrust | snap | streamingllm | keydiff | l2norm | triattention | kvzip | nacl | nexus | laq
     total_budget, recent_budget, n_sink, observation_window (W), ada_kv, score_pool (SnapKV max pooling),
     score_fwd_pool (Q-Trust + pooling: max over the r previous keys),
-    qtrust: tau, temperature, kernel; triattention: triattention_stats."""
+    qtrust: tau, temperature, kernel, request_weight ("one" = Eq. 6, the default; "s" only for the Section 2.4
+    analyses); triattention: triattention_stats."""
     __getattr__ = dict.get
     __setattr__ = dict.__setitem__
     __delattr__ = dict.__delitem__

@@ -179,7 +179,7 @@ def arm_config(design, arm, N, iota):
         return CompressionConfig(compression_method="snap", observation_window=16, **base), False, None
     if arm == "h2o":
         return CompressionConfig(compression_method="snap", observation_window=32768, **base), False, None
-    cfg = CompressionConfig(compression_method="qtrust", observation_window=16, **base)
+    cfg = CompressionConfig(compression_method="qtrust", observation_window=16, request_weight="s", **base)
     if design == "weights":
         doc_w = {L: iota[L][:, NSINK:N - WIN].clamp_min(0) for L in iota} if arm == "iota" else None
         return cfg, False, doc_w

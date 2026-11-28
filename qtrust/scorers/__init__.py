@@ -23,7 +23,8 @@ from .nexus import NexusScorer
 
 def _build_qtrust(cfg, num_kv, layer_idx=None):
     return QTrustScorer(num_kv, observation_window=cfg.observation_window,
-                        temperature=float(cfg.get("temperature") or 1.0), skip=float(cfg.get("tau") or 0.0))
+                        temperature=float(cfg.get("temperature") or 1.0), skip=float(cfg.get("tau") or 0.0),
+                        request_weight=str(cfg.get("request_weight") or "one"))
 
 
 def _build_snap(cfg, num_kv, layer_idx=None):

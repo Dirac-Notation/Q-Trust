@@ -27,14 +27,20 @@ def attention_rows(q, k, t0, t1, scale):
 
 
 def reference_scores(q, k, window, tau, scale, block=256):
-    """score(i) = sum_q w(q) A(q, i), w(q) ∝ s(q), queries with w(q) < tau / N dropped. q [H, N, D], k [KV, N, D]."""
+    """score(i) = sum_q w(q) A(q, i) with Eq. 6 weights: w(q) ∝ 1 for the last `window` queries and s(q) for the
+    others; document queries with w(q) < tau / N are dropped (the request rows are always kept).
+    q [H, N, D], k [KV, N, D]."""
     H, N, _ = q.shape
     KV = k.shape[0]
     G = H // KV
     s = attention_rows(q, k, N - window, N, scale).view(KV, G, window, N).sum(dim=(1, 2))      # first hop
-    w = s / s.sum(dim=-1, keepdim=True)
+    raw = s.clone()
+    raw[:, N - window:] = 1.0
+    w = raw / raw.sum(dim=-1, keepdim=True)
     if tau > 0:
-        w = w * (w >= tau / N)
+        keep = w >= tau / N
+        keep[:, N - window:] = True
+        w = w * keep
     score = torch.zeros(KV, N, device=q.device)
     for t0 in range(0, N, block):                                                               # second hop
         t1 = min(t0 + block, N)

@@ -14,11 +14,13 @@ For one layer and one KV head (prefill of `N` tokens, `A(q, i)` = causal attenti
 query heads that share the KV head under GQA):
 
 1. **First hop.** Attention of the request to every key: `s(j) = Σ_{t ∈ last W} A(t, j)` (the SnapKV score).
-2. **Query weights.** Every query is weighted by its first-hop score, `w(q) ∝ s(q)`, normalized to `Σ_q w(q) = 1`.
-3. **Selective computation.** Queries with `w(q) < τ / N` (τ times the uniform weight) are dropped and never
-   computed. `τ = 0` is the dense version.
-4. **Second hop.** `score(i) = Σ_{q ≥ i} w(q) A(q, i)`: each key collects the attention of the queries the request
-   points to, so a value stated far from where the request's topic is mentioned is still found.
+2. **Query weights (Eq. 6).** The request queries get weight 1 and every other query its first-hop score:
+   `w(q) ∝ 1` if `q` is in the last `W`, else `s(q)`, normalized to `Σ_q w(q) = 1`.
+3. **Selective computation.** Other queries with `w(q) < τ / N` (τ times the uniform weight) are dropped and never
+   computed; the request rows are always computed. `τ = 0` is the dense version.
+4. **Second hop (Eq. 7).** `score(i) = Σ_{q ≥ i} w(q) A(q, i)  ∝  s(i) + Σ_{q ∉ last W} s(q) A(q, i)`. The first
+   term is the request's direct attention; the second collects the keys that the queries of those tokens refer to,
+   so a value stated far from where the request's topic is mentioned is still found.
 5. **Selection.** The last `recent` tokens are always kept; the remaining `budget − recent` slots go to the
    highest-scoring keys among positions `[0, N − recent)`, independently per layer and KV head.
 
