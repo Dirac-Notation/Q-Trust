@@ -1,6 +1,6 @@
 #!/bin/bash
 # Table 4 (observation window and request span), Table 5 (tau), Table 6 (temperature): Llama-3.1-8B.
-# Table C.3 (window of SnapKV and Q-Trust, with and without pooling): all three models.
+# Table D.1 (window of SnapKV and Q-Trust, with and without pooling): all three models.
 # Needs scripts/longbench_main.sh for the default runs and scripts/prepare_data.sh for the request spans.
 source "$(dirname "$0")/common.sh"
 m=llama3-8b

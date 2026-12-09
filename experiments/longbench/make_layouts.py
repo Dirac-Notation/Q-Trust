@@ -1,4 +1,4 @@
-"""Prompt layouts for the stress test of Appendix D (six LongBench QA tasks, Table D.1).
+"""Prompt layouts for the stress test of Appendix D (six LongBench QA tasks, Table D.2).
 
   instruction_last : a format instruction after the question, so the question leaves the last 16 tokens.
   question_first   : the question moved before the document; the instruction after the document and "Answer:" stay

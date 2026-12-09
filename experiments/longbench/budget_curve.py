@@ -1,10 +1,11 @@
-"""Figure 3 / Figure A.1: LongBench average vs KV budget.
+"""Figure 3 / Figure B.1: LongBench average vs KV budget.
 
 Reads result_txt/pred/<B>/<run>/result.json (longbench_eval.py) for the default run names of longbench.py:
     H2O     <m>_snap_32768_<B>              TOVA    <m>_snap_1_<B>
     SnapKV  <m>_snap_16_<B>                 SnapKV + pooling  <m>_snap_16_<B>_pool7
-    Q-Trust <m>_qtrust_16_<B>_kern_tau1     Full    <m>_full_16_128
-Missing runs are left out of the plot.
+    Q-Trust <m>_qtrust_16_<B>_kern_tau1     Q-Trust + pooling <m>_qtrust_16_<B>_fwdpool4_kern_tau1
+    Full    <m>_full_16_128
+Budgets 128 to 4096; budgets without runs (2048 and 4096 for Qwen2.5-7B and Mistral-7B-v0.3) are left out of the plot.
 
     python experiments/longbench/budget_curve.py --models llama3-8b --out budget_curve_llama.pdf
     python experiments/longbench/budget_curve.py --models qwen2,mistral-7b-v03 --out budget_curve_app.pdf
@@ -14,13 +15,15 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 plt.rcParams["pdf.fonttype"] = 42; plt.rcParams["ps.fonttype"] = 42
 
-B = [128, 256, 512, 1024]
+B = [128, 256, 512, 1024, 2048, 4096]
 RUNS = {"H2O": "{m}_snap_32768_{b}", "TOVA": "{m}_snap_1_{b}", "SnapKV": "{m}_snap_16_{b}",
-        "SnapKV + pooling": "{m}_snap_16_{b}_pool7", "Q-Trust (ours)": "{m}_qtrust_16_{b}_kern_tau1"}
+        "SnapKV + pooling": "{m}_snap_16_{b}_pool7", "Q-Trust (ours)": "{m}_qtrust_16_{b}_kern_tau1",
+        "Q-Trust + pooling (ours)": "{m}_qtrust_16_{b}_fwdpool4_kern_tau1"}
 NAMES = {"llama3-8b": "Llama-3.1-8B", "qwen2": "Qwen2.5-7B", "mistral-7b-v03": "Mistral-7B-v0.3"}
-COL = {"H2O": "#c05621", "TOVA": "#888888", "SnapKV": "#2b6cb0", "SnapKV + pooling": "#2b6cb0", "Q-Trust (ours)": "#2f855a"}
-MK = {"H2O": "v", "TOVA": "s", "SnapKV": "^", "SnapKV + pooling": "^", "Q-Trust (ours)": "o"}
-LS = {"SnapKV + pooling": "--"}
+COL = {"H2O": "#c05621", "TOVA": "#888888", "SnapKV": "#2b6cb0", "SnapKV + pooling": "#2b6cb0", "Q-Trust (ours)": "#2f855a",
+       "Q-Trust + pooling (ours)": "#2f855a"}
+MK = {"H2O": "v", "TOVA": "s", "SnapKV": "^", "SnapKV + pooling": "^", "Q-Trust (ours)": "o", "Q-Trust + pooling (ours)": "o"}
+LS = {"SnapKV + pooling": "--", "Q-Trust + pooling (ours)": "--"}
 
 
 def score(pred, b, run):
@@ -38,6 +41,7 @@ def main():
     fig, axes = plt.subplots(1, len(models), figsize=(3.2, 2.35) if single else (3.0 * len(models), 2.4), dpi=130, squeeze=False)
     axes = axes[0]
     for ax, m in zip(axes, models):
+        used = sorted({b for meth, pat in RUNS.items() for b in B if score(a.pred, b, pat.format(m=m, b=b)) is not None})
         for meth, pat in RUNS.items():
             pts = [(b, score(a.pred, b, pat.format(m=m, b=b))) for b in B]
             pts = [p for p in pts if p[1] is not None]
@@ -49,8 +53,9 @@ def main():
         full = score(a.pred, 128, f"{m}_full_16_128")
         if full is not None:
             ax.axhline(full, color="#444", ls="--", lw=0.8)
-            ax.text(1024, full - 0.35, "full cache", fontsize=8, ha="right", va="top", color="#111")
-        ax.set_xscale("log", base=2); ax.set_xticks(B); ax.set_xticklabels([str(b) for b in B], fontsize=8.5)
+            ax.text(used[0] if used else 128, full - 0.35, "full cache", fontsize=8, ha="left", va="top", color="#111")
+        ticks = used or B
+        ax.set_xscale("log", base=2); ax.set_xticks(ticks); ax.set_xticklabels([str(b) for b in ticks], fontsize=8.5)
         ax.tick_params(axis="y", labelsize=8)
         ax.set_title(NAMES.get(m, m), fontsize=10)
         ax.set_xlabel("KV budget", fontsize=9)
@@ -65,7 +70,7 @@ def main():
         fig.tight_layout()
     else:
         h, l = axes[0].get_legend_handles_labels()
-        fig.legend(h, l, loc="upper center", ncol=5, fontsize=9, frameon=False, bbox_to_anchor=(0.5, 1.02))
+        fig.legend(h, l, loc="upper center", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.5, 1.04))
         fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(a.out, bbox_inches="tight", pad_inches=0.01)
 

@@ -1,4 +1,4 @@
-"""Table F.1: HELMET average over the seven categories per model and method, at 8K and 16K, KV budget 1024.
+"""Table G.1: HELMET average over the seven categories per model and method, at 8K and 16K, KV budget 1024.
 
 Each dataset uses HELMET's official metric, a category is the mean of its datasets, and the HELMET average is the
 mean of the seven categories. Summ is Multi-LexSum only (InfiniteBench Sum is excluded). Cite uses the eval_alce

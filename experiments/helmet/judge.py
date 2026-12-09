@@ -1,5 +1,5 @@
 """LLM-judge scoring of the HELMET datasets that HELMET scores with a model: Multi-LexSum (Summ) and NarrativeQA
-(LongQA). InfiniteBench Sum is also supported (--datasets infbench_sum) but is not part of Table F.1.
+(LongQA). InfiniteBench Sum is also supported (--datasets infbench_sum) but is not part of Table G.1.
 
 Judge prompts, JSON parsing and score formulas are HELMET's, taken unchanged from its scripts/eval_gpt4_summ.py and
 scripts/eval_gpt4_longqa.py (parsed with ast, since those modules import model_utils, which does not load with

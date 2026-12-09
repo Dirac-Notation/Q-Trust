@@ -1,4 +1,4 @@
-"""HELMET at 8K and 16K with prefill-time KV compression (Appendix F, Table F.1).
+"""HELMET at 8K and 16K with prefill-time KV compression (Appendix G, Table G.1).
 
 Inputs are built exactly as HELMET's eval.py builds them: data.load_data + model_utils.tokenize with the evaluated
 model's tokenizer and HELMET's per-task config (chat template, shots, generation length, newline stop, seed 42).
@@ -123,7 +123,7 @@ def main():
     ap.add_argument("--lengths", default="8192,16384")
     ap.add_argument("--budget", type=int, default=1024, help="KV entries kept per layer and KV head")
     ap.add_argument("--skip_datasets", default="infbench_sum",
-                    help="HELMET datasets not run (prefix match). InfiniteBench Sum is not part of Table F.1; "
+                    help="HELMET datasets not run (prefix match). InfiniteBench Sum is not part of Table G.1; "
                          "pass '' to run every dataset of the configs")
     ap.add_argument("--gpus", default="0", help="comma-separated GPU ids")
     ap.add_argument("--gpus_per_model", type=int, default=1, help="GPUs per worker (>1 splits the model with device_map auto)")

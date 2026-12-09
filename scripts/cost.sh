@@ -1,6 +1,6 @@
 #!/bin/bash
-# Table 3 (prefill time added by Q-Trust), Table 5 (rows computed and added time versus tau), Table C.2 (TTFT and
-# peak memory against LAQ++) and Table E.1 (concurrent serving). Llama-3.1-8B; timings are for one RTX 3090 (24 GB)
+# Table 3 (prefill time added by Q-Trust), Table 5 (rows computed and added time versus tau), Table E.1 (TTFT and
+# peak memory against LAQ++) and Table F.1 (concurrent serving). Llama-3.1-8B; timings are for one RTX 3090 (24 GB)
 # and change with the GPU. DOCS: five documents of at least 32K tokens (a JSON list of [name, token_ids] or a jsonl
 # with a "context" field); the same documents are cut to every length.
 source "$(dirname "$0")/common.sh"

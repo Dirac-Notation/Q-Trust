@@ -1,5 +1,5 @@
 #!/bin/bash
-# Section 2 (Figure 1, Table 1, Section 2.4) and Appendix G (Table G.1): Llama-3.1-8B on 315 sampled LongBench prompts
+# Section 2 (Figure 1, Table 1, Section 2.4) and Appendix H (Table H.1): Llama-3.1-8B on 315 sampled LongBench prompts
 # (the first 20 prompts of each task, middle-truncated to 8K tokens, prompts under 1K tokens dropped).
 # Table 1 also uses Qwen2.5-7B and Mistral-7B-v0.3. Every capture is split over $GPUS.
 source "$(dirname "$0")/common.sh"
@@ -9,7 +9,7 @@ for m in $MODELS; do shards $O/capture_link.py --model "$m" --out "runs/link_$m"
 shards $O/intervene.py --design quartile   --out runs/intervene_quartile            # Figure 1b
 shards $O/intervene.py --design percentile --out runs/intervene_percentile          # Section 2.4
 shards $O/intervene.py --design weights    --out runs/intervene_weights             # Section 2.4
-for d in raw value outpert; do                                                      # Appendix G
+for d in raw value outpert; do                                                      # Appendix H
   shards $O/intervene.py --design quartile --iota_def $d --out runs/intervene_quartile_$d
   shards $O/intervene.py --design weights  --iota_def $d --out runs/intervene_weights_$d
 done

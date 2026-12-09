@@ -15,7 +15,7 @@ iota(q) for every layer and KV head (same definition as capture_iota.py); (2) on
 All arms of a design use the same number of document queries k and give them the same total mass, so they
 differ only in WHICH queries (or weights) enter the sum. Score with analyze_intervene.py.
 --iota_def picks the definition of informativeness: band (Eq. 2 of the paper, the default) or the three
-alternatives of Appendix G: raw (shared component not removed), value (value-aware), outpert (output
+alternatives of Appendix H: raw (shared component not removed), value (value-aware), outpert (output
 perturbation).
 """
 import argparse, json, os, sys
@@ -196,7 +196,7 @@ def main():
     ap.add_argument("--reverse", action="store_true", help="walk the shard from the end (a second worker meets the first in the middle)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--iota_def", choices=["band", "raw", "value", "outpert"], default="band",
-                    help="definition of informativeness (Appendix G): band = the paper's (shared component removed); "
+                    help="definition of informativeness (Appendix H): band = the paper's (shared component removed); "
                          "raw = shared component not removed; value = future attention weighted by the key's value norm; "
                          "outpert = change of each layer's attention output when the key is evicted")
     a = ap.parse_args(); out_dir = os.path.abspath(a.out); data = os.path.abspath(a.data)

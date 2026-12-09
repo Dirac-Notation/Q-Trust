@@ -1,4 +1,4 @@
-# Many-shot GSM8K with chain-of-thought (Appendix F, Table F.2)
+# Many-shot GSM8K with chain-of-thought (Appendix G, Table G.2)
 
 The many-shot GSM8K setting of ChunkKV, used as a long-context reasoning test, with the same reasoning model,
 DeepSeek-R1-Distill-Llama-8B (shortname `r1-llama-8b` in `config/model2path.json`). The KV cache is compressed once
@@ -7,7 +7,7 @@ after prefill to a retained share of the prompt (2% and 5%), and the model then 
 | File | What it does |
 |---|---|
 | `gsm8k_eval.py` | Builds the prompts, generates (one model instance per GPU, resumable) and scores every answer. |
-| `gsm8k_table.py` | Prints Table F.2: accuracy per method and retained share, and Q-Trust minus SnapKV. |
+| `gsm8k_table.py` | Prints Table G.2: accuracy per method and retained share, and Q-Trust minus SnapKV. |
 
 ## Setting
 

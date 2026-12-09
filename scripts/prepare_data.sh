@@ -1,5 +1,5 @@
 #!/bin/bash
-# Data shared by the experiments: LongBench, the request spans (Table 4), the prompt layouts (Table D.1) and the
+# Data shared by the experiments: LongBench, the request spans (Table 4), the prompt layouts (Table D.2) and the
 # TriAttention calibration statistics (Table 2).
 source "$(dirname "$0")/common.sh"
 python datasets/make_longbench_dataset.py                       # -> datasets/longbench/<task>.jsonl

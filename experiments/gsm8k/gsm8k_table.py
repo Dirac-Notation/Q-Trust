@@ -1,4 +1,4 @@
-"""Table F.2: many-shot GSM8K accuracy (%) per method and retained share, and Q-Trust minus SnapKV.
+"""Table G.2: many-shot GSM8K accuracy (%) per method and retained share, and Q-Trust minus SnapKV.
 
     python experiments/gsm8k/gsm8k_table.py [--model r1-llama-8b] [--ratios 0.02,0.05]
 """

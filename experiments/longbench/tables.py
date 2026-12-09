@@ -5,8 +5,9 @@ Missing runs print as "-".
 
     python experiments/longbench/tables.py                 # every table
     python experiments/longbench/tables.py --only group,window
-Tables: group (Table 2), window (Table 4), tau (Table 5), temp (Table 6), app_group (Table A.1),
-app_budgets (Table B.1), app_related (Table C.1), app_window (Table C.3), app_layout (Table D.1).
+Tables: group (Table 2), window (Table 4), tau (Table 5), temp (Table 6), app_group (Table B.1),
+app_budgets (Table C.1), app_window (Table D.1), app_layout (Table D.2), app_baselines (Appendices A and E: NACL
+settings, Nexus Sampling as in its paper, LAQ++).
 """
 import argparse
 import json
@@ -27,15 +28,19 @@ RUNS = {
     "StreamingLLM": "{m}_streamingllm_16_{b}_nsink4",
     "KVzip": "{m}_kvzip_16_{b}",
     "TOVA": "{m}_snap_1_{b}",
+    "NACL": "{m}_nacl_16_{b}_r0.368_seed0",
+    "Nexus Sampling": "{m}_nexus_16_{b}_token",
     "SnapKV": "{m}_snap_16_{b}",
+    "SnapKV ($W=32$)": "{m}_snap_32_{b}",
     "SnapKV + pooling": "{m}_snap_16_{b}_pool7",
+    "SnapKV + pooling ($W=32$)": "{m}_snap_32_{b}_pool7",
     "Q-Trust": QT.replace("{w}", "16").replace("{x}", ""),
     "Q-Trust + pooling": QT.replace("{w}", "16").replace("{x}", "_fwdpool4"),
 }
 ADA = {"H2O + Ada-KV": "{m}_snap_32768_{b}_ada", "TOVA + Ada-KV": "{m}_snap_1_{b}_ada",
        "SnapKV + Ada-KV": "{m}_snap_16_{b}_ada", "Q-Trust + Ada-KV": QT.replace("{w}", "16").replace("{x}", "_ada")}
-MAIN = ["L2-norm", "TriAttention", "KeyDiff", "H2O", "StreamingLLM", "KVzip", "TOVA", "SnapKV", "SnapKV + pooling",
-        "Q-Trust", "Q-Trust + pooling"]
+MAIN = ["L2-norm", "TriAttention", "KeyDiff", "H2O", "StreamingLLM", "KVzip", "NACL", "Nexus Sampling", "TOVA",
+        "SnapKV", "SnapKV ($W=32$)", "SnapKV + pooling", "SnapKV + pooling ($W=32$)", "Q-Trust", "Q-Trust + pooling"]
 
 PRED = "result_txt/pred"
 
@@ -76,10 +81,10 @@ def table_group(models=("llama3-8b",), title="Table 2: LongBench by task group, 
 def table_app_budgets():
     for m in MODELS:
         rows = []
-        for b in (256, 512, 1024):
-            for k in ("H2O", "TOVA", "SnapKV", "Q-Trust"):
+        for b in (256, 512, 1024) + ((2048, 4096) if m == "llama3-8b" else ()):
+            for k in ("H2O", "TOVA", "SnapKV", "SnapKV + pooling", "Q-Trust", "Q-Trust + pooling"):
                 rows.append((f"{b} {k}", group_row(result(RUNS[k].format(m=m, b=b), b))))
-        print_rows(f"Table B.1: LongBench by task group at larger budgets ({MODELS[m]})",
+        print_rows(f"Table C.1: LongBench by task group at larger budgets ({MODELS[m]})",
                    [g for g, _ in GROUPS] + ["Avg."], rows)
 
 
@@ -118,15 +123,18 @@ def table_temp(m="llama3-8b"):
                [g for g, _ in GROUPS] + ["Avg."], rows)
 
 
-def table_app_related():
-    rows = {
-        "SnapKV": RUNS["SnapKV"], "SnapKV + pooling": RUNS["SnapKV + pooling"],
-        "SnapKV, original setting": "{m}_snap_32_{b}_recent32_pool7",
-        "NACL": "{m}_nacl_16_{b}_r0.368_seed0", "Nexus Sampling": "{m}_nexus_16_{b}_token",
-        "Q-Trust": RUNS["Q-Trust"], "LAQ++": "{m}_laq_16_{b}",
-    }
-    print_rows("Table C.1: additional baselines, budget 128", list(MODELS.values()),
-               [(k, [avg(v.format(m=m, b=128)) for m in MODELS]) for k, v in rows.items()])
+def table_app_baselines():
+    m = "llama3-8b"
+    nacl = [(f"NACL {lab}", avg(f"{m}_nacl_16_128_r{r}" + (f"_proxy{p:g}" if p else "") + "_seed0"))
+            for lab, r, p in (("12:7, last 16", "0.368", 0), ("2:7, last 16", "0.778", 0),
+                              ("12:7, last 1%", "0.368", 0.01), ("2:7, last 1%", "0.778", 0.01))]
+    nacl += [(f"NACL 12:7, last 16, seed {s}", avg(f"{m}_nacl_16_128_r0.368_seed{s}")) for s in (0, 1, 2)]
+    nacl += [("Nexus Sampling (blocks, as in its paper)", avg(f"{m}_nexus_16_128_paper"))]
+    print_rows("Appendix A: NACL settings and Nexus Sampling variants (Llama-3.1-8B, budget 128)", ["Avg."],
+               [(k, [v]) for k, v in nacl])
+    print_rows("Appendix E: LAQ++ and Q-Trust, budget 128", list(MODELS.values()),
+               [(k, [avg(v.format(m=mm, b=128)) for mm in MODELS]) for k, v in
+                (("Q-Trust", RUNS["Q-Trust"]), ("LAQ++", "{m}_laq_16_{b}"))])
 
 
 def table_app_window():
@@ -136,7 +144,7 @@ def table_app_window():
                      ("Q-Trust", QT.replace("{x}", "").replace("{b}", "128")),
                      ("Q-Trust + pooling", QT.replace("{x}", "_fwdpool4").replace("{b}", "128"))):
             rows.append((f"{MODELS[m]} {k}", [avg(f.format(m=m, w=w)) for w in (8, 16, 32)]))
-    print_rows("Table C.3: observation window, budget 128", ["W=8", "W=16", "W=32"], rows)
+    print_rows("Table D.1: observation window, budget 128", ["W=8", "W=16", "W=32"], rows)
 
 
 def table_app_layout(m="llama3-8b"):
@@ -150,14 +158,14 @@ def table_app_layout(m="llama3-8b"):
                       ("Question before the document", "_question_first")):
         rows.append((name, [qa6(f"{m}_snap_16_128{sfx}"), qa6(f"{m}_qtrust_16_128{sfx}_kern_tau1"),
                             qa6(f"{m}_full_16_128{sfx}")]))
-    print_rows("Table D.1: six LongBench QA tasks per prompt layout (Llama-3.1-8B, budget 128)",
+    print_rows("Table D.2: six LongBench QA tasks per prompt layout (Llama-3.1-8B, budget 128)",
                ["SnapKV", "Q-Trust", "Full"], rows)
 
 
 TABLES = {"group": table_group, "window": table_window, "tau": table_tau, "temp": table_temp,
-          "app_group": lambda: table_group(("qwen2", "mistral-7b-v03"), "Table A.1: LongBench by task group, budget 128"),
-          "app_budgets": table_app_budgets, "app_related": table_app_related, "app_window": table_app_window,
-          "app_layout": table_app_layout}
+          "app_group": lambda: table_group(("qwen2", "mistral-7b-v03"), "Table B.1: LongBench by task group, budget 128"),
+          "app_budgets": table_app_budgets, "app_window": table_app_window, "app_layout": table_app_layout,
+          "app_baselines": table_app_baselines}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

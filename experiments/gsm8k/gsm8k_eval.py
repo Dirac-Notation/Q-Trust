@@ -1,4 +1,4 @@
-"""Many-shot GSM8K with chain-of-thought under prefill-only KV compression (Appendix F, Table F.2).
+"""Many-shot GSM8K with chain-of-thought under prefill-only KV compression (Appendix G, Table G.2).
 
 The setting of ChunkKV's many-shot GSM8K test with a reasoning model (DeepSeek-R1-Distill-Llama-8B):
   - prompt: an instruction, then 50 chain-of-thought exemplars from the GSM8K train split in the format of Wei et al.

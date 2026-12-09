@@ -1,5 +1,5 @@
 #!/bin/bash
-# Table D.1: the six LongBench QA tasks in two other prompt layouts (Llama-3.1-8B, budget 128).
+# Table D.2: the six LongBench QA tasks in two other prompt layouts (Llama-3.1-8B, budget 128).
 # Needs scripts/prepare_data.sh (datasets/longbench_layouts) and the original-layout runs of scripts/longbench_main.sh.
 source "$(dirname "$0")/common.sh"
 for L in instruction_last question_first; do

@@ -1,4 +1,4 @@
-"""Concurrent serving cost (Appendix E, Table E.1): full cache, SnapKV and Q-Trust on one GPU.
+"""Concurrent serving cost (Appendix F, Table F.1): full cache, SnapKV and Q-Trust on one GPU.
 
 The b requests of a batch have the same length and are prefilled together in one forward pass; each request's cache
 is compressed during that pass, and the batch then decodes `--gen` tokens together. The batch grows until the first

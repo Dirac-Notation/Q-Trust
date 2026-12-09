@@ -1,4 +1,4 @@
-"""Time to first token and peak memory for one request (Appendix C, Table C.2): SnapKV, Q-Trust and LAQ++ on one GPU.
+"""Time to first token and peak memory for one request (Appendix E, Table E.1): SnapKV, Q-Trust and LAQ++ on one GPU.
 
 Prompts are real LongBench documents (narrativeqa, gov_report, qasper) cut to each length, with a question at the end.
 Each method is warmed up, then measured `--reps` times; the table reports the fastest time to first token and the
@@ -25,7 +25,7 @@ ap.add_argument("--reps", type=int, default=3); ap.add_argument("--gen", type=in
 ap.add_argument("--methods", default="snapkv,qtrust,laq"); ap.add_argument("--data", default="datasets/longbench")
 ap.add_argument("--out", default="outputs/cost/ttft_memory.jsonl")
 ap.add_argument("--stop_on_oom", action="store_true", help="lengths ascending: stop a method at its first OOM")
-ap.add_argument("--table", default=None, help="print Table C.2 from this jsonl and exit")
+ap.add_argument("--table", default=None, help="print Table E.1 from this jsonl and exit")
 a = ap.parse_args()
 chdir_root()
 

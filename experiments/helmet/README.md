@@ -1,8 +1,8 @@
-# HELMET (Appendix F, Table F.1)
+# HELMET (Appendix G, Table G.1)
 
 HELMET at 8K and 16K input tokens, KV budget 1024 per layer and KV head, for SnapKV, Q-Trust and the full cache on
 Llama-3.1-8B-Instruct (`llama3-8b`), Qwen2.5-7B-Instruct (`qwen2`) and Mistral-7B-Instruct-v0.3 (`mistral-7b-v03`).
-Table F.1 reports the HELMET average over the seven categories (Recall, RAG, Re-rank, Cite, LongQA, Summ, ICL); the
+Table G.1 reports the HELMET average over the seven categories (Recall, RAG, Re-rank, Cite, LongQA, Summ, ICL); the
 Summ category is Multi-LexSum only.
 
 | File | What it does |
@@ -10,7 +10,7 @@ Summ category is Multi-LexSum only.
 | `helmet_eval.py` | Builds every input with HELMET's own code (data loading, prompt templates, truncation, chat template, shots, generation length, stop tokens, seed 42), generates with this repository's pipeline (one worker per GPU group, resumable), and post-processes and scores with HELMET's own `post_process`, writing HELMET's result-JSON format. |
 | `cite_nli.py` | Cite scores with HELMET's `eval_alce.py` (citation recall and precision by the TRUE NLI model). |
 | `judge.py` | LLM-judge scores for the two datasets HELMET scores with a model, Multi-LexSum and NarrativeQA, with HELMET's judge prompts unchanged. Backend `claude` (default) or `gemini`. |
-| `helmet_table.py` | Prints Table F.1 (add `--categories` for the per-category scores). |
+| `helmet_table.py` | Prints Table G.1 (add `--categories` for the per-category scores). |
 | `helmet_compat.py` | Imports HELMET's data module and tokenization under transformers v5 (see its docstring). |
 
 Method settings (as in every other experiment): 16 recent tokens always kept, no sink tokens, observation window 16;
@@ -90,18 +90,18 @@ python experiments/helmet/judge.py --smoke
 python experiments/helmet/judge.py --dry_run            # lists the result files still to judge
 python experiments/helmet/judge.py
 
-# 4. Table F.1
+# 4. Table G.1
 python experiments/helmet/helmet_table.py               # add --judge gemini if step 3 used Gemini
 ```
 
 Smoke test of step 1 without a long run: `--max_samples 5` (outputs go to `<method>_<budget>_n5/`), or `--dry_run`
 to only build the inputs on the CPU (it prints the number of samples and the mean input length per dataset).
 
-By default `helmet_eval.py` skips InfiniteBench Sum (`--skip_datasets infbench_sum`), which is not part of Table F.1;
+By default `helmet_eval.py` skips InfiniteBench Sum (`--skip_datasets infbench_sum`), which is not part of Table G.1;
 `--skip_datasets ''` runs every dataset of the HELMET configs, and `judge.py --datasets infbench_sum` judges it.
 
 Judge calls: with the default batching, one Multi-LexSum result file (100 samples) takes 50 calls (fluency 10 per call,
-recall and precision 5 per call) and one NarrativeQA file 10 calls, so Table F.1 (3 models x 3 methods x 2 lengths)
+recall and precision 5 per call) and one NarrativeQA file 10 calls, so Table G.1 (3 models x 3 methods x 2 lengths)
 takes about 1,080 calls, plus re-asks of items whose batched reply could not be parsed. `--single` uses HELMET's
 original one prompt per item instead (about 7,200 calls). `--workers` sets the number of concurrent calls. Replies are
 cached in `outputs/helmet/judge_cache.jsonl`; if a run stops (rate limits that do not clear, network loss), rerunning

@@ -4,7 +4,7 @@ each dataset, 4,000 resamples, seed 0).
     python experiments/observation/analyze_intervene.py --design quartile   <dir>    # Figure 1b, Section 2.2
     python experiments/observation/analyze_intervene.py --design percentile <dir>    # Section 2.4 (top 10% vs s)
     python experiments/observation/analyze_intervene.py --design weights    <dir>    # Section 2.4 (s vs iota oracle)
-Runs of intervene.py with --iota_def raw|value|outpert give the rows of Appendix G (Table G.1) the same way.
+Runs of intervene.py with --iota_def raw|value|outpert give the rows of Appendix H (Table H.1) the same way.
 """
 import argparse, difflib, glob, json, os, sys
 import numpy as np
@@ -60,7 +60,7 @@ def quartile(R):
         lo, hi = st.boot(S[x], S[y]); lo2, hi2 = st.boot(S[x], S[y], excl=("trec",))
         print(f"\n{lab[x]} - {lab[y]} = {st.mean(S[x]) - st.mean(S[y]):+.2f} [{lo:+.2f}, {hi:+.2f}]"
               f"   without trec {st.mean(S[x], ('trec',)) - st.mean(S[y], ('trec',)):+.2f} [{lo2:+.2f}, {hi2:+.2f}]")
-    if all("s_top25" in r for r in R):                     # Appendix G, last column
+    if all("s_top25" in r for r in R):                     # Appendix H, last column
         print(f"\nshare of the s weight on the top quartile of iota: {100 * np.mean([r['s_top25'] for r in R]):.1f}%")
     print("\nper task group (top 25% - bottom 25%)")
     for t in TASK:

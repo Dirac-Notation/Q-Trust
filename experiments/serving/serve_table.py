@@ -1,4 +1,4 @@
-"""Table E.1 from the output of serve_batch.py.
+"""Table F.1 from the output of serve_batch.py.
 
     python experiments/serving/serve_table.py outputs/serving/serve_batch.jsonl
 Rows: latency of one 16K request, largest batch at 16K and 8K, peak memory at batch 1 (16K, with the model weights),

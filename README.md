@@ -97,15 +97,15 @@ bash scripts/prepare_data.sh          # LongBench, request spans, prompt layouts
 | Paper result | Script | Prints / draws |
 |---|---|---|
 | Figure 1, Table 1, Section 2.4 | `scripts/observation.sh` | `experiments/observation/analyze_*.py`, `figures/fig_infoquery.pdf` |
-| Table 2, Figure 3, Table A.1, Figure A.1, Table B.1 | `scripts/longbench_main.sh` | `tables.py --only group,app_group,app_budgets`, `figures/budget_curve_*.pdf` |
-| Tables 4, 5, 6 and C.3 | `scripts/longbench_ablation.sh` | `tables.py --only window,tau,temp,app_window` |
-| Table 3, rows and time versus τ, Table C.2, Table E.1 | `scripts/cost.sh` | printed by each script |
+| Table 2, Figure 3, Table B.1, Figure B.1, Table C.1 | `scripts/longbench_main.sh` | `tables.py --only group,app_group,app_budgets`, `figures/budget_curve_*.pdf` |
+| Tables 4, 5, 6 and D.1 | `scripts/longbench_ablation.sh` | `tables.py --only window,tau,temp,app_window` |
+| Table 3, rows and time versus τ, Table E.1, Table F.1 | `scripts/cost.sh` | printed by each script |
 | Figure 4 (NIAH) | `scripts/niah.sh` | `figures/fig_niah.pdf` |
-| Table C.1 (NACL, Nexus Sampling, LAQ++, original SnapKV) | `scripts/longbench_baselines.sh` | `tables.py --only app_related` |
-| Table D.1 (prompt layouts) | `scripts/longbench_layouts.sh` | `tables.py --only app_layout` |
-| Table F.1 (HELMET) | `scripts/helmet.sh` | `experiments/helmet/helmet_table.py` |
-| Table F.2 (many-shot GSM8K) | `scripts/gsm8k.sh` | `experiments/gsm8k/gsm8k_table.py` |
-| Table G.1 (other definitions of informativeness) | `scripts/observation.sh` | `analyze_intervene.py` on `runs/intervene_*_{raw,value,outpert}` |
+| Appendix A (NACL settings, Nexus Sampling variants), Appendix E (LAQ++) | `scripts/longbench_baselines.sh` | `tables.py --only app_baselines` |
+| Table D.2 (prompt layouts) | `scripts/longbench_layouts.sh` | `tables.py --only app_layout` |
+| Table G.1 (HELMET) | `scripts/helmet.sh` | `experiments/helmet/helmet_table.py` |
+| Table G.2 (many-shot GSM8K) | `scripts/gsm8k.sh` | `experiments/gsm8k/gsm8k_table.py` |
+| Table H.1 (other definitions of informativeness) | `scripts/observation.sh` | `analyze_intervene.py` on `runs/intervene_*_{raw,value,outpert}` |
 | Significance of the stated differences | `scripts/significance.sh` | paired bootstrap 95% CIs |
 
 `python experiments/longbench/tables.py` prints every LongBench table at once from whatever runs exist (missing
@@ -143,7 +143,7 @@ HELMET repository and data, the citation NLI model, and the LLM judge). The judg
   point, and the 315-prompt analyses of Section 2 somewhat more.
 - The Section 2 analyses and the NIAH prompts use long documents chosen as described in the paper; the scripts
   build them from the data you point them to.
-- Timings (Table 3, Tables C.2 and E.1) were measured on one RTX 3090 and scale with the GPU.
+- Timings (Table 3, Tables E.1 and F.1) were measured on one RTX 3090 and scale with the GPU.
 
 ## License
 

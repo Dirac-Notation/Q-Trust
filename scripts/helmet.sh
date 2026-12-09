@@ -1,5 +1,5 @@
 #!/bin/bash
-# Table F.1: HELMET (seven categories) at 8K and 16K tokens, KV budget 1024, SnapKV / Q-Trust / full cache.
+# Table G.1: HELMET (seven categories) at 8K and 16K tokens, KV budget 1024, SnapKV / Q-Trust / full cache.
 # Setup first (HELMET checkout and data, NLU loader, NLI model, judge key): experiments/helmet/README.md.
 # JUDGE: claude (default, ANTHROPIC_API_KEY), claude-cli (Claude Code CLI, your Claude subscription) or gemini
 # (GEMINI_API_KEY).
