@@ -1,6 +1,6 @@
 # Q-Trust
 
-Code for **"Not All Queries Are Equal: Identifying Informative Queries for KV Cache Compression"** (ICLR 2027):
+Code for **"Not All Queries Are Equal: Identifying Informative Queries for KV Cache Compression"**:
 the method, and every experiment, table, and figure of the paper.
 
 Q-Trust decides which KV entries to keep right after prefill. Like SnapKV or H2O, it scores every key by the
